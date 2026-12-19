@@ -28,7 +28,7 @@ export default function PackageManagerTabs({
     <Tabs
       value={pkgManager}
       className={cn(
-        "bg-code not-typeset max-w-code mt-2 rounded-lg border border-transparent"
+        "bg-code not-typeset max-w-code mt-4 rounded-lg border border-transparent"
       )}>
       <TabsList className={cn("bg-transparent pt-1 pl-3")}>
         <div className="mr-4 flex items-center gap-3 pt-3">{Icon}</div>
