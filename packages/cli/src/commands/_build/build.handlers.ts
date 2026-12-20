@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import path from "node:path";
 import fs from "fs-extra";
-import { glob } from "glob";
+import { glob } from "tinyglobby";
 import { paths } from "@/lib/paths";
 import type {
   RegistryType,
@@ -214,7 +214,7 @@ export async function extractFiles(templateDir: string, type: string) {
   const pattern = "**/*";
   const filePaths = await glob(pattern, {
     cwd: templateDir,
-    nodir: true,
+    onlyFiles: true,
     dot: true
   });
 

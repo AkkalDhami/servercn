@@ -6,6 +6,7 @@ import { logger } from "@/utils/logger";
 import {
   APP_NAME,
   SERVERCN_CONFIG_FILE,
+  SERVERCN_CONFIG_FILES,
   SERVERCN_URL
 } from "@/constants/app.constants";
 import { getRegistry } from "@/lib/registry";
@@ -105,7 +106,15 @@ export async function init(foundation?: string, options: AddOptions = {}) {
     foundation = fd.foundation;
   }
 
-  if (await fs.pathExists(configPath)) {
+  let isInitialized = false;
+  for (const file of SERVERCN_CONFIG_FILES) {
+    if (await fs.pathExists(path.join(cwd, file))) {
+      isInitialized = true;
+      break;
+    }
+  }
+
+  if (isInitialized) {
     logger.break();
     logger.break();
     logger.warn(`${APP_NAME} is already initialized in this project.`);
