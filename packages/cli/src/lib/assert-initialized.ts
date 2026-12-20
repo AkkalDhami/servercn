@@ -4,6 +4,7 @@ import { logger } from "@/utils/logger";
 import {
   APP_NAME,
   SERVERCN_CONFIG_FILE,
+  SERVERCN_CONFIG_FILES,
   SERVERCN_URL
 } from "@/constants/app.constants";
 import { highlighter } from "@/utils/highlighter";
@@ -12,9 +13,17 @@ import { detectPackageManager } from "./detect";
 import { servercnConfig } from "@/configs/servercn.config";
 
 export async function assertInitialized() {
-  const configPath = path.resolve(process.cwd(), SERVERCN_CONFIG_FILE);
+  const cwd = process.cwd();
+  let isInitialized = false;
 
-  if (!(await fs.pathExists(configPath))) {
+  for (const file of SERVERCN_CONFIG_FILES) {
+    if (await fs.pathExists(path.resolve(cwd, file))) {
+      isInitialized = true;
+      break;
+    }
+  }
+
+  if (!isInitialized) {
     try {
       logger.break();
       logger.warn("servercn isn't initialized in this project.");

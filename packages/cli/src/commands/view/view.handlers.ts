@@ -1,6 +1,6 @@
 import path from "node:path";
 import fs from "fs-extra";
-import { glob } from "glob";
+import { glob } from "tinyglobby";
 import Table from "cli-table3";
 import { getRegistry } from "@/lib/registry";
 import { paths } from "@/lib/paths";
@@ -60,7 +60,7 @@ async function readLocalTemplateFiles(
   if (!(await fs.pathExists(templateDir))) return [];
   const filePaths = await glob("**/*", {
     cwd: templateDir,
-    nodir: true,
+    onlyFiles: true,
     dot: true
   });
   const files: FileEntry[] = [];
