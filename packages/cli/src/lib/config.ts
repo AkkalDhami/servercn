@@ -2,15 +2,25 @@ import fs from "fs-extra";
 import path from "node:path";
 import { logger } from "@/utils/logger";
 import type { DatabaseConfig, FrameworkType, IServerCNConfig } from "@/types";
-import { SERVERCN_CONFIG_FILE } from "@/constants/app.constants";
+import {
+  SERVERCN_CONFIG_FILES,
+} from "@/constants/app.constants";
 
 export async function getServerCNConfig(): Promise<IServerCNConfig> {
   const cwd = process.cwd();
-  const configPath = path.resolve(cwd, SERVERCN_CONFIG_FILE);
+  let configPath = "";
 
-  if (!(await fs.pathExists(configPath))) {
+  for (const file of SERVERCN_CONFIG_FILES) {
+    const p = path.resolve(cwd, file);
+    if (await fs.pathExists(p)) {
+      configPath = p;
+      break;
+    }
+  }
+
+  if (!configPath) {
     logger.warn(
-      "\nServercn is not initialized. Run `npx servercn-cli init` first.\n"
+      `\nServercn is not initialized. Run \`npx servercn-cli init\` first.\n`
     );
     process.exit(1);
   }
