@@ -1,6 +1,6 @@
 {
   "name": "servercn-cli",
-  "version": "2.0.11",
+  "version": "2.0.12",
   "description": "Backend component registry for node.js & typescript",
   "main": "dist/cli.js",
   "readme": "README.md",
@@ -12,7 +12,8 @@
     "build": "tsup",
     "typecheck": "tsc --noEmit",
     "prepublishOnly": "npm run build",
-    "pub": "npm publish"
+    "pub": "npm publish",
+    "version:patch": "npm version patch"
   },
   "keywords": [
     "servercn",
