@@ -73,9 +73,10 @@ res.set("Cache-Control", "private, no-store").status(reply.status).json(reply.bo
 
 In the GET handler authorize again and use `"check"` with the same snapshot.
 This only reads. A changed input for the same owner and revision returns 409.
-Use a new revision for new data. A 422 means invalid samples. A 503 leaves
-the outcome unknown. Keep the original revision and check again before
-deciding whether to retry. Never mint a new revision to recover a lost reply.
+Use a new revision for new data. A 422 means the owner, revision or samples
+are invalid. A 503 leaves the outcome unknown. Keep the original revision
+and check again before deciding whether to retry. Never mint a new revision
+to recover a lost reply.
 
 Run the app and worker from the same root. Keep the generated directory
 private across restarts. `work-next` takes one pending job from that queue.
