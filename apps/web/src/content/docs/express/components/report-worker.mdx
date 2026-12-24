@@ -23,6 +23,10 @@ Review the module first. The command below downloads the Primitive Systems
 generator and creates a local SQLite worker. Only run it from the project
 root if `first-job-report` is unused.
 
+Format the added TypeScript file before generating the worker. If you use
+Prettier, add `first-job-report/` to your project’s `.prettierignore` so
+`format:fix` skips generated files.
+
 This example uses MVC. For the feature layout, replace the first line with
 `report=./src/shared/jobs/report-worker.ts`.
 
@@ -81,3 +85,7 @@ to recover a lost reply.
 Run the app and worker from the same root. Keep the generated directory
 private across restarts. `work-next` takes one pending job from that queue.
 Only queue approved snapshots and keep the calculation free of side effects.
+
+Even a formatting change can alter the source digest. If pickup reports
+`The entry file changed`, restore the exact reviewed file and check the
+original request before running the worker again. Keep the existing queue.

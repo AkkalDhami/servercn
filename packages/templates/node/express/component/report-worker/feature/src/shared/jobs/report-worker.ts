@@ -15,7 +15,10 @@ export function latencyReport(durationsMs: number[]) {
 }
 
 // Resolve the authorized, immutable snapshot on the server before either action.
-export async function reportJob(action: "submit" | "check", snapshot: Snapshot) {
+export async function reportJob(
+  action: "submit" | "check",
+  snapshot: Snapshot
+) {
   const { owner, revision, durationsMs } = snapshot;
   if (
     typeof owner !== "string" ||
@@ -38,7 +41,8 @@ export async function reportJob(action: "submit" | "check", snapshot: Snapshot) 
     // Only use the queue explicitly generated for this report.
     const file = pathToFileURL(resolve("first-job-report/client.mjs"));
     const job = JSON.parse(await readFile(new URL("job.json", file), "utf8"));
-    if (job.spec !== "./src/shared/jobs/report-worker.ts#latencyReport") return unknown;
+    if (job.spec !== "./src/shared/jobs/report-worker.ts#latencyReport")
+      return unknown;
 
     const client = await import(file.href);
     const saved =
