@@ -1,0 +1,82 @@
+---
+title: On-demand report worker
+description: Save an Express report request, return 202 and check the result after a restart.
+command: npx servercn-cli@latest add report-worker
+---
+
+Use this when a calculation can outlast an HTTP request. The tiny p95 latency
+example shows the handoff. Keep fast calculations inline. For recurring tasks,
+see [Cron](/docs/express/components/cron-job).
+
+## Installation Guide
+
+<PackageManagerTabs command="npx servercn-cli@latest add report-worker" />
+
+This adds a TypeScript module to an initialized Express project. It starts no
+process and installs no queue. Check for an existing file first and avoid
+`--force`. Use an ESM project on one private, persistent disk with Node 24.24+
+on 24.x or 26.15.1+ on 26.x.
+
+## Try one report
+
+Review the module first. The command below downloads the Primitive Systems
+generator and creates a local SQLite worker. Only run it from the project
+root if `first-job-report` is unused.
+
+This example uses MVC. For the feature layout, replace the first line with
+`report=./src/shared/jobs/report-worker.ts`.
+
+```sh
+report=./src/jobs/report-worker.ts
+npx --workspaces=false --ignore-scripts --yes @primitivesystemsdev/first-worker@0.12.0 \
+  --init --from "$report#latencyReport" --name report
+```
+
+Check the entry and digest in `first-job-report/job.json`. Keep that source
+file unchanged while jobs are pending. Run these commands in the same shell
+with a fresh queue. Each call reads the same synthetic snapshot.
+
+```sh
+sample_report() {
+  node --input-type=module -e '
+    const { reportJob } = await import(process.argv[1]);
+    const snapshot = { owner: "team-a", revision: "batch-7", durationsMs: [40, 20, 80] };
+    console.log(await reportJob(process.argv[2], snapshot));
+  ' "$report" "$1"
+}
+
+sample_report submit
+sample_report check
+node first-job-report/worker.mjs work-next
+sample_report check
+```
+
+The first two calls return 202. Even if you lose the first response, the
+second process can find the request. After pickup, expect 200 with three
+requests and a p95 of 80 ms.
+
+## Use in Express
+
+Resolve the owner from your authenticated session. Load a stable revision and
+ordered samples from a snapshot the caller can access. Never take the owner
+or samples from the request.
+
+Import `reportJob` from the new module. For instance, in `src/app.ts` use
+`import { reportJob } from "./jobs/report-worker.js"` for MVC or
+`"./shared/jobs/report-worker.js"` for the feature layout. After the access
+check, these lines go in your async POST handler.
+
+```ts
+const reply = await reportJob("submit", { owner, revision, durationsMs });
+res.set("Cache-Control", "private, no-store").status(reply.status).json(reply.body);
+```
+
+In the GET handler authorize again and use `"check"` with the same snapshot.
+This only reads. A changed input for the same owner and revision returns 409.
+Use a new revision for new data. A 422 means invalid samples. A 503 leaves
+the outcome unknown. Keep the original revision and check again before
+deciding whether to retry. Never mint a new revision to recover a lost reply.
+
+Run the app and worker from the same root. Keep the generated directory
+private across restarts. `work-next` takes one pending job from that queue.
+Only queue approved snapshots and keep the calculation free of side effects.
