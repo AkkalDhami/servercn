@@ -43,7 +43,8 @@ export function injectFramework(
 const STABLE_REGISTRY = registry.items;
 
 export const findNeighbour = (
-  slug: string
+  slug: string,
+  framework?: FrameworkType
 ): { prev: IRegistryItems | undefined; next: IRegistryItems | undefined } => {
   // First, check if this slug is a nested model (e.g., auth-user, auth-otp)
   let parentItem: IRegistryItems | undefined;
@@ -81,7 +82,13 @@ export const findNeighbour = (
     };
   }
 
-  const currentItem = STABLE_REGISTRY.find(item => item.slug === slug);
+  const available = STABLE_REGISTRY.filter(
+    item =>
+      !framework ||
+      !item.frameworks?.length ||
+      item.frameworks.includes(framework)
+  );
+  const currentItem = available.find(item => item.slug === slug);
 
   if (!currentItem) {
     return {
@@ -90,9 +97,9 @@ export const findNeighbour = (
     };
   }
 
-  const sameTypeItems = STABLE_REGISTRY.filter(
-    item => item.type === currentItem.type
-  ).sort((a, b) => a.title.localeCompare(b.title));
+  const sameTypeItems = available
+    .filter(item => item.type === currentItem.type)
+    .sort((a, b) => a.title.localeCompare(b.title));
 
   const index = sameTypeItems.findIndex(item => item.slug === slug);
 
