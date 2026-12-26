@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import path from "node:path";
 import fs from "fs-extra";
-import { glob } from "glob";
+import { glob } from "tinyglobby";
 import { processRegistryItem } from "./build.handlers";
 import {
   APP_NAME,
@@ -152,7 +152,8 @@ async function getBuildStatus(
     if (tpStat.isDirectory()) {
       const files = await glob("**/*", {
         cwd: absoluteTp,
-        nodir: true,
+        onlyFiles: true,
+        dot: true,
         absolute: true
       });
       for (const f of files) {
