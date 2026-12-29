@@ -359,6 +359,15 @@
       "docs": "/docs/components/cron-job"
     },
     {
+      "slug": "report-worker",
+      "title": "On-demand report worker",
+      "description": "Save a report request, return 202 and recover the result after a restart on one Node.js host.",
+      "type": "component",
+      "status": "stable",
+      "frameworks": ["express"],
+      "docs": "/docs/components/report-worker"
+    },
+    {
       "slug": "express-starter",
       "title": "Basic Express Starter",
       "description": "A robust Express.js server foundation with TypeScript, error handling, and structured logging.",

@@ -161,14 +161,14 @@ export default async function DocsPage({
     notFound();
   }
 
-  // Remove framework segment if present to get the actual content slug
-  let actualSlug = slug;
-  if (
+  // Extract current framework from URL if present
+  const currentFramework =
     slug &&
     (slug[0] === "express" || slug[0] === "nestjs" || slug[0] === "nextjs")
-  ) {
-    actualSlug = slug.slice(1);
-  }
+      ? slug[0]
+      : undefined;
+
+  const actualSlug = currentFramework ? slug.slice(1) : slug;
 
   // Determine current architecture based on framework or URL param
   const currentArch =
@@ -183,7 +183,7 @@ export default async function DocsPage({
     lastComponentIndex >= 0 ? actualSlug[lastComponentIndex] : undefined;
 
   const { next, prev } = lastSlug
-    ? findNeighbour(lastSlug as string)
+    ? findNeighbour(lastSlug, currentFramework)
     : { next: undefined, prev: undefined };
 
   const source = fs.readFileSync(filePath, "utf8");
@@ -191,13 +191,6 @@ export default async function DocsPage({
 
   const cookieStore = await cookies();
   const theme = cookieStore.get(COOKIE_THEME_KEY)?.value ?? DEFAULT_CODE_THEME;
-
-  // Extract current framework from URL if present
-  const currentFramework =
-    slug &&
-    (slug[0] === "express" || slug[0] === "nestjs" || slug[0] === "nextjs")
-      ? slug[0]
-      : undefined;
 
   const {
     slug: blueprintSlug,

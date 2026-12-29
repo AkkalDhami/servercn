@@ -1,0 +1,21 @@
+{
+  "$schema": "https://servercn.vercel.app/schema/component.registry.json",
+  "slug": "report-worker",
+  "runtimes": {
+    "node": {
+      "frameworks": {
+        "express": {
+          "templates": {
+            "mvc": "report-worker/mvc",
+            "feature": "report-worker/feature"
+          },
+          "dependencies": {
+            "runtime": [],
+            "dev": []
+          },
+          "env": []
+        }
+      }
+    }
+  }
+}
