@@ -213,7 +213,7 @@ import axios from "axios";
 export const syncExchangeRates = cron.schedule("0 * * * *", async () => {
   try {
     console.log("💱 Syncing exchange rates...");
-    const { data } = await axios.get("https://api.exchangerate.host/latest");
+    const { data } = await axios.get("https://allratestoday.com/api/compat/exchangerate-host/latest");
 
     // Logic to store rates in Redis or Database
     // await cache.set("exchange_rates", JSON.stringify(data.rates));
